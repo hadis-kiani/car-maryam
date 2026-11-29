@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>آپکس توربو ۳D | Apex Turbo 3D Racing</title>
+  <style>/*__INLINE_CSS__*/</style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="speed-fx"></div>
+
+  <!-- ==================== 3D GARAGE SHOWROOM UI ==================== -->
+  <div id="garage-ui">
+    <header class="garage-topbar">
+      <div class="brand-box">
+        <div class="brand-emblem">A</div>
+        <div>
+          <div id="brand-title" class="brand-title" data-i18n="gameTitle">آپکس توربو ۳D</div>
+          <div id="brand-sub" class="brand-sub" data-i18n="gameSubtitle">مسابقه سوپراسپرت واقع‌گرایانه</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-quality" type="button" class="pill-btn"></button>
+        <button id="btn-garage-mute" type="button" class="pill-btn"></button>
+        <button id="btn-lang" type="button" class="pill-btn">EN</button>
+      </div>
+    </header>
+
+    <div class="garage-body">
+      <aside class="garage-panel">
+        <div>
+          <div class="section-label" data-i18n="selectCar">انتخاب خودرو</div>
+          <div id="car-list" class="car-list"></div>
+        </div>
+
+        <div class="stats-box">
+          <div class="stat-row">
+            <span class="stat-name" data-i18n="statTopSpeed">حداکثر سرعت</span>
+            <div class="stat-track"><div id="stat-top-bar" class="stat-fill"></div></div>
+            <span id="stat-top-val" class="stat-val tabular">91</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name" data-i18n="statAccel">شتاب‌گیری</span>
+            <div class="stat-track"><div id="stat-acc-bar" class="stat-fill"></div></div>
+            <span id="stat-acc-val" class="stat-val tabular">88</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name" data-i18n="statHandling">هندلینگ و فرمان</span>
+            <div class="stat-track"><div id="stat-han-bar" class="stat-fill"></div></div>
+            <span id="stat-han-val" class="stat-val tabular">87</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name" data-i18n="statBraking">قدرت ترمز</span>
+            <div class="stat-track"><div id="stat-brk-bar" class="stat-fill"></div></div>
+            <span id="stat-brk-val" class="stat-val tabular">86</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label" data-i18n="carPaint">رنگ بدنه</div>
+          <div id="paint-row" class="paint-row"></div>
+        </div>
+
+        <div>
+          <div class="section-label" data-i18n="environment">محیط و زمان</div>
+          <div class="segment-row">
+            <button type="button" class="seg-btn selected" data-env="sunset" data-i18n="envSunset">غروب طلایی</button>
+            <button type="button" class="seg-btn" data-env="day" data-i18n="envDay">روز آفتابی</button>
+            <button type="button" class="seg-btn" data-env="night" data-i18n="envNight">شب نئونی</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label" data-i18n="gameMode">حالت بازی</div>
+          <div class="segment-row two-col">
+            <button type="button" class="seg-btn selected" data-mode="race" data-i18n="modeRace">مسابقه ۳ دور</button>
+            <button type="button" class="seg-btn" data-mode="free" data-i18n="modeFree">تمرین / رکوردگیری</button>
+          </div>
+        </div>
+
+        <button id="btn-start-race" type="button" class="start-cta" data-i18n="startRace">شروع مسابقه</button>
+      </aside>
+
+      <div class="garage-side-info">
+        <div class="drag-hint" data-i18n="dragToRotate">برای چرخاندن خودرو بکشید</div>
+        <div class="controls-card">
+          <div class="section-label" data-i18n="controlsTitle">راهنمای کنترل</div>
+          <div class="ctrl-grid">
+            <div class="ctrl-item">
+              <span data-i18n="ctrlGas">گاز / شتاب</span>
+              <span class="kbd-group"><span class="kbd">W</span><span class="kbd">↑</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlBrake">ترمز / دنده عقب</span>
+              <span class="kbd-group"><span class="kbd">S</span><span class="kbd">↓</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlSteer">فرمان چپ و راست</span>
+              <span class="kbd-group"><span class="kbd">A</span><span class="kbd">D</span><span class="kbd">←</span><span class="kbd">→</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlDrift">ترمز دستی / دریفت</span>
+              <span class="kbd-group"><span class="kbd">Space</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlNitro">توربو نیترو</span>
+              <span class="kbd-group"><span class="kbd">Shift</span><span class="kbd">N</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlCam">تغییر دوربین</span>
+              <span class="kbd-group"><span class="kbd">C</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlReset">بازگردانی به مسیر</span>
+              <span class="kbd-group"><span class="kbd">R</span></span>
+            </div>
+            <div class="ctrl-item">
+              <span data-i18n="ctrlPause">توقف بازی</span>
+              <span class="kbd-group"><span class="kbd">Esc</span><span class="kbd">P</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-RACE MOTORSPORT HUD ==================== -->
+  <div id="race-hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-cluster">
+        <div id="hud-pos-card" class="hud-card">
+          <div class="hud-card-label" data-i18n="position">رتبه</div>
+          <div id="hud-pos" class="hud-card-val pos-val tabular">4 <small>/ 6</small></div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-card-label" data-i18n="lap">دور</div>
+          <div id="hud-lap" class="hud-card-val tabular">1 <small>/ 3</small></div>
+        </div>
+        <div class="hud-card hud-timers">
+          <div>
+            <div class="hud-card-label" data-i18n="time">زمان دور</div>
+            <div id="hud-lap-time" class="hud-timer-val tabular">00:00.00</div>
+          </div>
+          <div>
+            <div class="hud-card-label" data-i18n="bestLap">بهترین دور</div>
+            <div id="hud-best-time" class="hud-timer-val best tabular">--:--.--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-utils">
+        <button id="btn-hud-cam" type="button" class="hud-icon-btn" title="C">📷 <span data-i18n="btnCam">دوربین</span></button>
+        <button id="btn-hud-reset" type="button" class="hud-icon-btn" title="R">↺ <span data-i18n="btnReset">ریست</span></button>
+        <button id="btn-hud-touch" type="button" class="hud-icon-btn">🎮 <span data-i18n="btnTouch">لمسی</span></button>
+        <button id="btn-hud-mute" type="button" class="hud-icon-btn" title="M">🔊</button>
+        <button id="btn-hud-pause" type="button" class="hud-icon-btn" title="Esc">⏸ <span data-i18n="btnPause">منو</span></button>
+      </div>
+    </div>
+
+    <div class="hud-center-alerts">
+      <div id="hud-countdown" class="countdown-banner hidden">3</div>
+      <div id="hud-toast" class="toast-alert hidden"></div>
+      <div id="hud-wrong-way" class="wrong-way-banner hidden" data-i18n="wrongWay">مسیر اشتباه! برگردید</div>
+      <div id="hud-drift" class="drift-badge hidden" data-i18n="driftBonus">دریفت عالی! +نیترو</div>
+    </div>
+
+    <div id="hud-cam-toast" class="cam-toast hidden"></div>
+
+    <!-- Bottom-Left Live 2D Track Minimap -->
+    <div class="minimap-wrap">
+      <canvas id="minimap-canvas" width="168" height="168"></canvas>
+    </div>
+
+    <!-- Bottom-Right Digital-Analog Tachometer & Speedometer -->
+    <div class="speedo-wrap">
+      <svg class="tach-svg" viewBox="0 0 200 128" aria-hidden="true">
+        <path
+          d="M 33.43 113.63 A 70 70 0 1 1 166.57 113.63"
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+        <path
+          id="hud-rpm-arc"
+          d="M 33.43 113.63 A 70 70 0 1 1 166.57 113.63"
+          fill="none"
+          stroke="#38bdf8"
+          stroke-width="11"
+          stroke-linecap="round"
+          stroke-dasharray="264"
+          stroke-dashoffset="240"
+        />
+      </svg>
+      <div class="speed-readout">
+        <div id="hud-speed" class="speed-num tabular">0</div>
+        <div class="speed-unit" data-i18n="kmh">km/h</div>
+        <div id="hud-gear" class="gear-pill tabular">1</div>
+      </div>
+      <div class="nitro-box">
+        <span class="nitro-label" data-i18n="nitro">نیترو</span>
+        <div class="nitro-bar-track">
+          <div id="hud-nitro-fill" class="nitro-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ON-SCREEN TOUCH CONTROLS ==================== -->
+  <div id="touch-controls" class="hidden">
+    <div class="touch-group">
+      <button id="t-left" type="button" class="t-btn" aria-label="Left">◀</button>
+      <button id="t-right" type="button" class="t-btn" aria-label="Right">▶</button>
+    </div>
+    <div class="touch-pedals">
+      <div class="touch-row">
+        <button id="t-drift" type="button" class="t-btn small-action">DRIFT</button>
+        <button id="t-nitro" type="button" class="t-btn small-action" style="border-color:#38bdf8;color:#7dd3fc;">NITRO</button>
+      </div>
+      <div class="touch-row">
+        <button id="t-brake" type="button" class="t-btn brake">BRAKE</button>
+        <button id="t-gas" type="button" class="t-btn gas">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAUSE MODAL ==================== -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-title" data-i18n="paused">توقف بازی</div>
+      <div class="modal-actions">
+        <button id="btn-resume" type="button" class="modal-btn primary" data-i18n="resume">ادامه مسابقه</button>
+        <button id="btn-restart" type="button" class="modal-btn" data-i18n="restart">شروع مجدد</button>
+        <button id="btn-pause-mute" type="button" class="modal-btn"></button>
+        <button id="btn-pause-touch" type="button" class="modal-btn"></button>
+        <button id="btn-pause-garage" type="button" class="modal-btn" data-i18n="backToGarage">بازگشت به گاراژ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RACE RESULTS PODIUM MODAL ==================== -->
+  <div id="results-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-title" data-i18n="raceFinished">پایان مسابقه!</div>
+      <div id="results-subtitle" class="modal-subtitle"></div>
+
+      <div class="results-summary">
+        <div class="res-metric">
+          <div class="res-metric-label" data-i18n="youFinished">رتبه شما</div>
+          <div id="res-pos-val" class="res-metric-val tabular" style="color:#fbbf24;">#1</div>
+        </div>
+        <div class="res-metric">
+          <div class="res-metric-label" data-i18n="bestLap">بهترین دور</div>
+          <div id="res-best-val" class="res-metric-val tabular" style="color:#34d399;">--:--.--</div>
+        </div>
+        <div class="res-metric">
+          <div class="res-metric-label" data-i18n="topSpeedReached">بیشترین سرعت</div>
+          <div id="res-topspeed-val" class="res-metric-val tabular" style="color:#38bdf8;">0 km/h</div>
+        </div>
+      </div>
+
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-i18n="driver">راننده</th>
+            <th data-i18n="car">خودرو</th>
+            <th data-i18n="gap">زمان</th>
+          </tr>
+        </thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+
+      <div class="results-btn-row">
+        <button id="btn-res-restart" type="button" class="modal-btn primary" data-i18n="restart">شروع مجدد</button>
+        <button id="btn-res-garage" type="button" class="modal-btn" data-i18n="backToGarage">بازگشت به گاراژ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>/*__INLINE_JS__*/</script>
+</body>
+</html>
